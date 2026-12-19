@@ -1,0 +1,47 @@
+
+name: Build JALAL QUIZ BATTLE APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract project
+        run: |
+          unzip -q JALAL_QUIZ_BATTLE_MOBILE_BUILD_READY.zip -d android-src
+
+      - name: Build APK
+        run: |
+          gradle -p android-src/JALALQuizBattleAndroid --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JALAL-QUIZ-BATTLE-APK
+          path: android-src/JALALQuizBattleAndroid/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
